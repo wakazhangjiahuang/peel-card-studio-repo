@@ -1,17 +1,32 @@
 [
   {
     "id": "default",
-    "title": "默认 · 火龙果撕纸卡",
+    "title": "默认 · 黄金梨轮廓撕纸卡（双面）",
     "mode": "peel"
+  },
+  {
+    "id": "dragonfruit",
+    "title": "经典 · 火龙果轮廓撕纸卡",
+    "mode": "peel"
+  },
+  {
+    "id": "birthday-book",
+    "title": "生日 · 草莓蛋糕精装翻页书",
+    "mode": "book"
+  },
+  {
+    "id": "wax-envelope",
+    "title": "婚礼 · 橄榄枝火漆信封请柬",
+    "mode": "envelope"
+  },
+  {
+    "id": "gold-scratch",
+    "title": "新年 · 好柿子鎏金刮刮卡",
+    "mode": "scratch"
   },
   {
     "id": "christmas-pear",
     "title": "圣诞 · 黄金梨撕纸卡",
     "mode": "peel"
-  },
-  {
-    "id": "birthday-book",
-    "title": "精装 · 翻页礼书卡",
-    "mode": "book"
   }
 ]

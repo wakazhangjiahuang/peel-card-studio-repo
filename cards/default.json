@@ -1,12 +1,15 @@
 {
   "mode": "peel",
-  "theme": "dragonfruit",
+  "theme": "pear",
   "paper": "cotton",
-  "ribbon": "Sweet Christmas",
-  "msg": "You are\npure\nmagic",
-  "signature": "peeled with love",
+  "ribbon": "Merry Christmas",
+  "ribbonX": 0.72,
+  "ribbonY": 0.28,
+  "ribbonRot": 36,
+  "ribbonCurve": 0.45,
+  "msg": "we make\nthe perfect\npear",
+  "msg2": "愿你岁岁常欢愉\n年年皆胜意 ✦",
+  "backStars": true,
   "font": "hand",
-  "fontSize": 36,
-  "inkColor": "#23201d",
-  "showCta": true
+  "msgSize": 30
 }

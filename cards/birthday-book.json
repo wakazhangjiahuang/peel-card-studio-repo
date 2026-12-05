@@ -1,14 +1,11 @@
 {
   "mode": "book",
-  "theme": "wedding",
-  "paper": "linen",
-  "ribbon": "",
-  "msg": "愿你的每一岁\n都奔走在\n自己的热爱里",
-  "signature": "Happy Birthday",
-  "font": "serif",
-  "fontSize": 30,
-  "inkColor": "#2c2824",
-  "bookTitle": "A Little Gift",
-  "bookSubtitle": "向左滑动或轻触翻开封面 →",
-  "showCta": true
+  "theme": "cake_berry",
+  "paper": "blush",
+  "msg": "祝你生日快乐\n永远自由热烈",
+  "msg2": "新的一岁\n万事胜意 ✦",
+  "bookTitle": "Happy Birthday",
+  "bookSubtitle": "向左滑动翻开扉页 →",
+  "font": "retro",
+  "msgSize": 30
 }

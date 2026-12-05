@@ -3,15 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Peel Card Studio · 创作后端工坊</title>
+  <title>Peel Card Studio v2 · 全能纸艺创作后端</title>
   <style>
     :root {
-      --bg: #f3f1ec;
-      --panel: #ffffff;
-      --ink: #1b1917;
-      --muted: #78716c;
-      --line: #e7e3dc;
-      --accent: #18181b;
+      --bg: #f3f1ec; --panel: #ffffff; --ink: #1b1917;
+      --muted: #78716c; --line: #e7e3dc; --accent: #18181b;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -19,112 +15,94 @@
       background: var(--bg); color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
     }
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr 410px;
-      height: 100vh;
-    }
-    @media (max-width: 900px) {
+    .layout { display: grid; grid-template-columns: 1fr 440px; height: 100vh; }
+    @media (max-width: 960px) {
       .layout { grid-template-columns: 1fr; height: auto; }
       .preview-pane { height: 78vh; }
     }
     .preview-pane {
-      position: relative;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      padding: 20px;
+      position: relative; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 18px;
       background: radial-gradient(circle at 50% 35%, #f9f7f2, #e9e4db);
       overflow: hidden;
     }
     .phone-frame {
-      position: relative;
-      height: min(82vh, 660px);
-      aspect-ratio: 9 / 16;
-      border-radius: 18px;
-      overflow: hidden;
+      position: relative; height: min(80vh, 650px); aspect-ratio: 9 / 16;
+      border-radius: 18px; overflow: hidden;
       box-shadow: 0 24px 60px rgba(34, 26, 16, 0.16), 0 2px 8px rgba(0,0,0,0.06);
-      background: #f5f1e8;
+      background: #f6f2ea;
     }
     .preview-toolbar {
-      margin-top: 14px;
-      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+      margin-top: 12px; display: flex; gap: 7px; flex-wrap: wrap; justify-content: center;
     }
     .mini-btn {
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,0.9);
-      color: var(--ink); font-size: 12px;
-      padding: 7px 12px; border-radius: 999px;
-      cursor: pointer;
+      border: 1px solid var(--line); background: rgba(255,255,255,0.92);
+      color: var(--ink); font-size: 12px; padding: 6px 11px; border-radius: 999px; cursor: pointer;
     }
-    .mini-btn:hover { background: #fff; border-color: #bbb; }
+    .mini-btn.active { background: #18181b; color: #fff; border-color: #18181b; }
 
-    /* Right Backend Panel */
     .studio-pane {
-      background: var(--panel);
-      border-left: 1px solid var(--line);
-      display: flex; flex-direction: column;
-      height: 100vh; overflow: hidden;
+      background: var(--panel); border-left: 1px solid var(--line);
+      display: flex; flex-direction: column; height: 100vh; overflow: hidden;
     }
-    @media (max-width: 900px) { .studio-pane { height: auto; border-left: none; border-top: 1px solid var(--line); } }
+    @media (max-width: 960px) { .studio-pane { height: auto; border-left: none; border-top: 1px solid var(--line); } }
     .studio-head {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--line);
+      padding: 14px 18px; border-bottom: 1px solid var(--line);
       display: flex; align-items: center; justify-content: space-between;
     }
-    .studio-head h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+    .studio-head h1 { margin: 0; font-size: 16px; font-weight: 700; }
     .studio-head span { font-size: 11px; color: var(--muted); background: #f4f2ed; padding: 3px 8px; border-radius: 6px; }
 
-    .tabs {
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      border-bottom: 1px solid var(--line);
-      background: #faf9f6;
-    }
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--line); background: #faf9f6; }
     .tab-btn {
-      border: none; background: transparent;
-      padding: 11px 4px; font-size: 12px; color: var(--muted);
-      cursor: pointer; border-bottom: 2px solid transparent;
+      border: none; background: transparent; padding: 11px 4px; font-size: 12px;
+      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
     }
     .tab-btn.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); background: #fff; }
 
-    .panel-body {
-      flex: 1; overflow-y: auto; padding: 18px 20px 28px;
-    }
+    .panel-body { flex: 1; overflow-y: auto; padding: 16px 18px 28px; }
     .tab-sec { display: none; }
     .tab-sec.active { display: block; }
 
-    .field { margin-bottom: 14px; }
+    .field { margin-bottom: 13px; }
     .field label { display: block; font-size: 12px; font-weight: 600; color: #44403c; margin-bottom: 6px; }
     .field input[type="text"], .field textarea, .field select {
-      width: 100%; padding: 9px 11px; font-size: 13px;
-      border: 1px solid var(--line); border-radius: 10px;
+      width: 100%; padding: 8px 10px; font-size: 13px;
+      border: 1px solid var(--line); border-radius: 9px;
       background: #faf9f6; color: var(--ink); outline: none; font-family: inherit;
     }
     .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--ink); background: #fff; }
     .hint { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .chip {
-      border: 1.5px solid var(--line); border-radius: 10px;
-      padding: 10px; background: #faf9f6; cursor: pointer;
-      text-align: left; font-size: 12px; color: var(--ink);
+    .pills-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .cat-pill {
+      border: 1px solid var(--line); background: #faf9f6; color: #57534e;
+      font-size: 11px; padding: 5px 10px; border-radius: 999px; cursor: pointer;
     }
-    .chip strong { display: block; font-size: 13px; margin-bottom: 2px; }
-    .chip span { font-size: 11px; color: var(--muted); }
+    .cat-pill.active { background: #18181b; color: #fff; border-color: #18181b; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .chip {
+      border: 1.5px solid var(--line); border-radius: 9px; padding: 8px 9px;
+      background: #faf9f6; cursor: pointer; text-align: left; font-size: 12px; color: var(--ink);
+    }
+    .chip strong { display: block; font-size: 12.5px; margin-bottom: 2px; }
+    .chip span { display: block; font-size: 10.5px; color: var(--muted); line-height: 1.3; }
     .chip.active { border-color: var(--ink); background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; border: 1px solid rgba(0,0,0,0.12); }
 
     .btn {
-      width: 100%; padding: 11px 14px; border-radius: 10px;
-      border: none; background: var(--accent); color: #fff;
-      font-size: 13px; font-weight: 600; cursor: pointer;
-      margin-bottom: 8px;
+      width: 100%; padding: 10px 14px; border-radius: 10px; border: none;
+      background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
+      cursor: pointer; margin-bottom: 8px;
     }
     .btn.secondary { background: #f4f2ed; color: var(--ink); border: 1px solid var(--line); }
-    .btn:active { transform: scale(0.99); }
 
     .card-item {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px;
-      margin-bottom: 8px; font-size: 12px; background: #faf9f6;
+      padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px;
+      margin-bottom: 7px; font-size: 12px; background: #faf9f6;
     }
     .card-item .card-name { min-width: 0; overflow-wrap: anywhere; }
     .card-item .card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; justify-content: end; }
@@ -142,17 +120,12 @@
 
     .poster-modal {
       display: none; position: fixed; inset: 0; z-index: 100;
-      background: rgba(18, 16, 14, 0.72); backdrop-filter: blur(6px);
+      background: rgba(18,16,14,0.72); backdrop-filter: blur(6px);
       align-items: center; justify-content: center; padding: 20px;
     }
     .poster-modal.open { display: flex; }
-    .poster-box {
-      width: 100%; max-width: 340px; text-align: center;
-    }
-    .poster-box img {
-      width: 100%; border-radius: 16px; display: block;
-      box-shadow: 0 20px 44px rgba(0,0,0,0.35);
-    }
+    .poster-box { width: 100%; max-width: 340px; text-align: center; }
+    .poster-box img { width: 100%; border-radius: 16px; display: block; box-shadow: 0 20px 44px rgba(0,0,0,0.35); }
     .poster-box p { color: #fff; font-size: 13px; margin: 12px 0; }
     .toast {
       position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
@@ -165,49 +138,41 @@
 </head>
 <body>
   <div class="layout">
-    <!-- Left: Live 9:16 Preview (100% same engine as index.html) -->
+    <!-- Left Live 9:16 Stage -->
     <div class="preview-pane">
       <div class="phone-frame" id="preview-stage"></div>
       <div class="preview-toolbar">
-        <button class="mini-btn" id="btn-reset">↺ 重置封面</button>
-        <button class="mini-btn" id="btn-auto">✨ 演示拆开/翻开</button>
-        <button class="mini-btn" id="btn-sound">🔊 音效：开</button>
-        <button class="mini-btn" id="btn-open-public">↗ 打开独立预览页</button>
+        <button class="mini-btn" id="btn-reset">↺ 重置</button>
+        <button class="mini-btn" id="btn-auto">✨ 演示拆开</button>
+        <button class="mini-btn" id="btn-flip">↻ 翻看背面</button>
+        <button class="mini-btn" id="btn-drag-mode">✋ 拖动文字排版</button>
+        <button class="mini-btn" id="btn-sound">🔊 音效开</button>
+        <button class="mini-btn" id="btn-open-public">↗ 独立页预览</button>
       </div>
     </div>
 
-    <!-- Right: Backend Studio -->
+    <!-- Right Creator Backend -->
     <aside class="studio-pane">
       <div class="studio-head">
-        <h1>Peel Card Studio</h1>
-        <span>GitHub 静态后端</span>
+        <h1>Peel Card Studio v2</h1>
+        <span>10形态 · 100主题 · 100风格</span>
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" data-tab="mode">形态</button>
-        <button class="tab-btn" data-tab="theme">主题</button>
-        <button class="tab-btn" data-tab="text">文字</button>
-        <button class="tab-btn" data-tab="diy">传图</button>
-        <button class="tab-btn" data-tab="publish">发布</button>
+        <button class="tab-btn active" data-tab="mode">形态(10)</button>
+        <button class="tab-btn" data-tab="theme">主题(100)</button>
+        <button class="tab-btn" data-tab="text">文字排版</button>
+        <button class="tab-btn" data-tab="diy">风格(100)</button>
+        <button class="tab-btn" data-tab="publish">发布海报</button>
       </div>
 
       <div class="panel-body">
-        <!-- Tab 1: Product Type -->
+        <!-- Tab 1: 10 Interactive Product Modes -->
         <section class="tab-sec active" id="tab-mode">
           <div class="field">
-            <label>选择互动产品形态</label>
-            <div class="grid-2" id="mode-grid">
-              <button class="chip active" data-mode="peel">
-                <strong>撕纸卡片 Peel</strong>
-                <span>划动撕开棉纸露出字条</span>
-              </button>
-              <button class="chip" data-mode="book">
-                <strong>翻页礼书 Book</strong>
-                <span>硬壳精装封面左滑翻开</span>
-              </button>
-            </div>
+            <label>选择互动产品形态（10 种可玩机制）</label>
+            <div class="grid-2" id="mode-grid"></div>
           </div>
-
           <div class="field">
             <label>仓库已发布的独立卡片（cards/index.json）</label>
             <div id="repo-cards-list"><div class="hint">加载中...</div></div>
@@ -221,81 +186,104 @@
           </div>
         </section>
 
-        <!-- Tab 2: Theme & Paper -->
+        <!-- Tab 2: 10 Categories x 10 Motifs = 100 -->
         <section class="tab-sec" id="tab-theme">
           <div class="field">
-            <label>系列图案主题</label>
-            <div class="grid-2" id="theme-grid"></div>
+            <label>10 大主题分类（每类 10 款，共 100 款）</label>
+            <div class="pills-bar" id="cat-pills"></div>
+            <div class="grid-2" id="motif-grid"></div>
           </div>
           <div class="field">
-            <label>特种纸张材质</label>
-            <div class="grid-2" id="paper-grid"></div>
+            <label>底纸材质（6 款特种纸）</label>
+            <div class="grid-3" id="paper-grid"></div>
           </div>
         </section>
 
-        <!-- Tab 3: Text & Typography -->
+        <!-- Tab 3: Free-Position Text + 12 Fonts + Dual-Sided Blessings -->
         <section class="tab-sec" id="tab-text">
           <div class="field">
-            <label>隐藏祝福语（支持中/英/日与换行）</label>
-            <textarea id="inp-msg" rows="4"></textarea>
+            <label>正面隐藏祝福语（支持换行 · 可在画布自由拖动）</label>
+            <textarea id="inp-msg" rows="3"></textarea>
           </div>
           <div class="field">
-            <label>封面右上角弧形标语（撕纸模式）</label>
-            <input type="text" id="inp-ribbon" maxlength="24" />
+            <label>背面第二段祝福语（点击「↻ 翻看背面」查看与拖动）</label>
+            <textarea id="inp-msg2" rows="3"></textarea>
+            <label style="font-weight:400;margin-top:6px;display:flex;align-items:center;gap:6px;">
+              <input type="checkbox" id="inp-back-stars" checked /> 背面显示鎏金四角星装饰
+            </label>
           </div>
+
           <div class="field">
-            <label>精装封面标题 / 副标题（翻页礼书模式）</label>
-            <input type="text" id="inp-book-title" placeholder="例如：A Little Gift" style="margin-bottom:6px" />
-            <input type="text" id="inp-book-sub" placeholder="例如：For Someone Special" />
+            <label>字体风格（12 款：复古 / 卡通 / 软萌 / 书法 / 像素等）</label>
+            <div class="grid-3" id="font-grid"></div>
           </div>
-          <div class="field">
-            <label>底部落款</label>
-            <input type="text" id="inp-sig" maxlength="28" />
-          </div>
+
           <div class="grid-2">
             <div class="field">
-              <label>字体风格</label>
-              <select id="inp-font">
-                <option value="hand">手写斜体</option>
-                <option value="serif">优雅衬线</option>
-                <option value="song">古典宋体</option>
-                <option value="clean">现代无衬线</option>
-              </select>
+              <label>主祝福字号：<span id="lbl-ms">30</span>px</label>
+              <input type="range" id="inp-ms" min="16" max="48" value="30" style="width:100%" />
             </div>
             <div class="field">
               <label>墨水颜色</label>
-              <input type="color" id="inp-ink" value="#23201d" style="width:100%;height:36px;border:1px solid var(--line);border-radius:8px;" />
+              <input type="color" id="inp-ink" value="#23201d" style="width:100%;height:32px;border:1px solid var(--line);border-radius:8px;" />
             </div>
           </div>
+
+          <hr style="border:none;border-top:1px solid var(--line);margin:12px 0;" />
+
           <div class="field">
-            <label>字号：<span id="lbl-fs">34</span>px</label>
-            <input type="range" id="inp-fs" min="18" max="48" value="34" style="width:100%" />
+            <label>封面标语（自由位置 / 旋转 / 弧度，打开「✋ 拖动文字排版」直接拖拽）</label>
+            <input type="text" id="inp-ribbon" maxlength="28" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>标语旋转：<span id="lbl-rrot">36</span>°</label>
+              <input type="range" id="inp-rrot" min="-90" max="90" value="36" style="width:100%" />
+            </div>
+            <div class="field">
+              <label>标语弯曲度：<span id="lbl-rcurve">0.45</span></label>
+              <input type="range" id="inp-rcurve" min="-1" max="1" step="0.05" value="0.45" style="width:100%" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>标语字号：<span id="lbl-rsize">17</span>px</label>
+              <input type="range" id="inp-rsize" min="12" max="32" value="17" style="width:100%" />
+            </div>
+            <div class="field">
+              <label>标语颜色</label>
+              <input type="color" id="inp-rcol" value="#c94c24" style="width:100%;height:32px;border:1px solid var(--line);border-radius:8px;" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>底部落款 / 礼书封面标题</label>
+            <input type="text" id="inp-sig" placeholder="底部落款" style="margin-bottom:6px" />
+            <input type="text" id="inp-book-title" aria-label="精装礼书标题" placeholder="精装礼书标题（礼书模式生效）" style="margin-bottom:6px" />
+            <input type="text" id="inp-book-sub" aria-label="精装礼书副标题" placeholder="精装礼书副标题" />
           </div>
         </section>
 
-        <!-- Tab 4: DIY Image Upload -->
+        <!-- Tab 4: 10 Style Groups x 10 Sub-styles = 100 DIY Image Styles -->
         <section class="tab-sec" id="tab-diy">
           <div class="field">
-            <label>上传本地图片转纸艺封面</label>
+            <label>上传本地图片 DIY 封面</label>
             <input type="file" id="inp-file" accept="image/*" />
-            <div class="hint">图片会在浏览器本地自动压缩至 ≤380px 便于存入 <code>cards/*.json</code>。</div>
+            <div class="hint">自动压缩至 ≤380px，可自由叠加下方 10 大风格 × 10 细分共 100 款滤镜与装裱。</div>
           </div>
           <div class="field">
-            <label>纸艺风格转换</label>
-            <div class="grid-2" id="img-style-grid">
-              <button class="chip active" data-style="diecut"><strong>剪纸浮雕</strong><span>自动去白底+投影</span></button>
-              <button class="chip" data-style="print"><strong>棉纸印刷</strong><span>融合纸张肌理</span></button>
-              <button class="chip" data-style="polaroid"><strong>拍立得厚卡</strong><span>经典白边相纸</span></button>
-            </div>
+            <label>10 大风格分类（共 100 款风格）</label>
+            <div class="pills-bar" id="style-pills"></div>
+            <div class="grid-2" id="style-grid"></div>
           </div>
           <div class="field">
-            <label>去白底容差：<span id="lbl-tol">28</span></label>
+            <label>剪纸/贴纸去白底容差：<span id="lbl-tol">28</span></label>
             <input type="range" id="inp-tol" min="0" max="60" value="28" style="width:100%" />
           </div>
           <button class="btn secondary" id="btn-clear-img">清除自定义图片（恢复主题图案）</button>
         </section>
 
-        <!-- Tab 5: Publish & QR Poster -->
+        <!-- Tab 5: Publish & Zero-CDN QR Poster -->
         <section class="tab-sec" id="tab-publish">
           <div class="field">
             <label for="inp-card-json">导入卡片 JSON</label>
@@ -305,22 +293,17 @@
           <div class="field">
             <label>对外独立域名（GitHub Pages 地址）</label>
             <input type="text" id="inp-base-url" />
-            <div class="hint">部署到 GitHub Pages 后会自动识别，例如 <code>https://用户名.github.io/仓库名/</code></div>
           </div>
-
           <div class="field">
-            <label>轨道 A：即时独立链接（无需提交 GitHub）</label>
+            <label>即时独立链接（内置图案与文字）</label>
             <button class="btn" id="btn-copy-inline">复制即时独立链接 (?d=...)</button>
-            <div class="hint">适合内置主题+自定义文字，发给好友点开即拆。</div>
           </div>
-
           <div class="field">
             <label>轨道 B：仓库永久短链（支持 DIY 传图 + 极简二维码）</label>
-            <input type="text" id="inp-slug" value="my-gift-card" placeholder="英文短名，如 christmas-2026" style="margin-bottom:8px" />
-            <button class="btn secondary" id="btn-export-json">下载 cards/&lt;短名&gt;.json（上传至仓库即可生效）</button>
-            <div class="hint">上传 JSON 到仓库 <code>cards/</code> 目录后，独立链接即为 <code>?id=短名</code>。</div>
+            <input type="text" id="inp-slug" value="my-card-v2" style="margin-bottom:8px" />
+            <button class="btn secondary" id="btn-export-json">下载 cards/&lt;短名&gt;.json</button>
+            <p class="hint">自定义图片随 JSON 导出。提交卡片 JSON 并登记同一 ID 后，仓库短链即可展示。</p>
           </div>
-
           <div class="field">
             <label>微信二维码邀请海报（零外部 CDN，离线可用）</label>
             <div class="grid-2">
@@ -333,7 +316,6 @@
     </aside>
   </div>
 
-  <!-- QR Poster Modal -->
   <div class="poster-modal" id="poster-modal">
     <div class="poster-box">
       <img id="poster-img" alt="二维码邀请海报" />
@@ -344,69 +326,156 @@
       </div>
     </div>
   </div>
-
   <div class="toast" id="toast"></div>
 
+  <script src="./core/catalog.js"></script>
   <script src="./core/codec.js"></script>
   <script src="./core/qr.js"></script>
   <script src="./core/engine.js"></script>
   <script>
+    const CAT = window.PeelCatalog;
     const codec = window.PeelCodec;
     let state = { ...codec.DEFAULT_CARD };
     let activeId = null;
     let loadRequest = 0;
-    const stageEl = document.getElementById('preview-stage');
-    const engine = new window.PeelEngine(stageEl);
+    let activeCat = CAT.categories[0].id;
+    let activeStyleGroup = CAT.styleGroups[0].id;
     let soundOn = true;
+    let dragMode = false;
+
+    const engine = new window.PeelEngine(document.getElementById('preview-stage'), {
+      onLayoutChange(patch) { Object.assign(state, patch); }
+    });
 
     function toast(msg) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
+      el.textContent = msg; el.classList.add('show');
       setTimeout(() => el.classList.remove('show'), 2200);
     }
 
-    function syncInputsFromState() {
+    function applyState() { engine.setConfig(state); }
+
+    // 1. Modes (10)
+    const modeGrid = document.getElementById('mode-grid');
+    CAT.modes.forEach(m => {
+      const b = document.createElement('button');
+      b.className = 'chip'; b.dataset.mode = m.id;
+      b.innerHTML = `<strong>${m.name}</strong><span>${m.desc}</span>`;
+      b.onclick = () => { state.mode = m.id; syncUI(); applyState(); };
+      modeGrid.appendChild(b);
+    });
+
+    // 2. Categories (10) & Motifs (100)
+    const catPills = document.getElementById('cat-pills');
+    const motifGrid = document.getElementById('motif-grid');
+    function renderMotifGrid() {
+      motifGrid.innerHTML = '';
+      CAT.motifs.filter(m => m.cat === activeCat).forEach(m => {
+        const b = document.createElement('button');
+        b.className = 'chip' + (state.theme === m.id ? ' active' : '');
+        b.innerHTML = `<strong><span class="swatch" style="background:${m.pal[1]}"></span>${m.name}</strong><span>${m.ribbon}</span>`;
+        b.onclick = () => {
+          state.theme = m.id;
+          state.ribbon = m.ribbon;
+          state.ribbonColor = m.accent;
+          state.msg = m.msg;
+          syncUI(); applyState();
+        };
+        motifGrid.appendChild(b);
+      });
+    }
+    CAT.categories.forEach(c => {
+      const p = document.createElement('button');
+      p.className = 'cat-pill' + (c.id === activeCat ? ' active' : '');
+      p.textContent = c.name;
+      p.onclick = () => {
+        activeCat = c.id;
+        catPills.querySelectorAll('.cat-pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        renderMotifGrid();
+      };
+      catPills.appendChild(p);
+    });
+
+    // Papers (6)
+    const paperGrid = document.getElementById('paper-grid');
+    CAT.papers.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'chip'; b.dataset.paper = p.id;
+      b.innerHTML = `<strong><span class="swatch" style="background:${p.base}"></span>${p.name}</strong>`;
+      b.onclick = () => { state.paper = p.id; syncUI(); applyState(); };
+      paperGrid.appendChild(b);
+    });
+
+    // 3. Fonts (12)
+    const fontGrid = document.getElementById('font-grid');
+    CAT.fonts.forEach(f => {
+      const b = document.createElement('button');
+      b.className = 'chip'; b.dataset.font = f.id;
+      const label = document.createElement('strong');
+      label.style.fontFamily = f.stack;
+      label.style.fontStyle = f.style;
+      label.textContent = f.name;
+      b.appendChild(label);
+      b.onclick = () => { state.font = f.id; state.ribbonFont = f.id; syncUI(); applyState(); };
+      fontGrid.appendChild(b);
+    });
+
+    // 4. Image Style Groups (10) & Sub-styles (100)
+    const stylePills = document.getElementById('style-pills');
+    const styleGrid = document.getElementById('style-grid');
+    function renderStyleGrid() {
+      styleGrid.innerHTML = '';
+      CAT.imageStyles.filter(s => s.group === activeStyleGroup).forEach(s => {
+        const b = document.createElement('button');
+        b.className = 'chip' + (state.imageStyle === s.id ? ' active' : '');
+        b.innerHTML = `<strong>${s.name}</strong><span>${s.desc}</span>`;
+        b.onclick = () => { state.imageStyle = s.id; renderStyleGrid(); applyState(); };
+        styleGrid.appendChild(b);
+      });
+    }
+    CAT.styleGroups.forEach(g => {
+      const p = document.createElement('button');
+      p.className = 'cat-pill' + (g.id === activeStyleGroup ? ' active' : '');
+      p.textContent = g.name;
+      p.onclick = () => {
+        activeStyleGroup = g.id;
+        stylePills.querySelectorAll('.cat-pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        renderStyleGrid();
+      };
+      stylePills.appendChild(p);
+    });
+
+    function syncUI() {
       document.getElementById('inp-msg').value = state.msg;
+      document.getElementById('inp-msg2').value = state.msg2;
+      document.getElementById('inp-back-stars').checked = state.backStars !== false;
       document.getElementById('inp-ribbon').value = state.ribbon;
+      document.getElementById('inp-sig').value = state.signature;
       document.getElementById('inp-book-title').value = state.bookTitle;
       document.getElementById('inp-book-sub').value = state.bookSubtitle;
-      document.getElementById('inp-sig').value = state.signature;
-      document.getElementById('inp-font').value = state.font;
+      document.getElementById('inp-ms').value = state.msgSize;
+      document.getElementById('lbl-ms').textContent = state.msgSize;
       document.getElementById('inp-ink').value = state.inkColor;
-      document.getElementById('inp-fs').value = state.fontSize;
-      document.getElementById('lbl-fs').textContent = state.fontSize;
+      document.getElementById('inp-rrot').value = state.ribbonRot;
+      document.getElementById('lbl-rrot').textContent = state.ribbonRot;
+      document.getElementById('inp-rcurve').value = state.ribbonCurve;
+      document.getElementById('lbl-rcurve').textContent = state.ribbonCurve;
+      document.getElementById('inp-rsize').value = state.ribbonSize;
+      document.getElementById('lbl-rsize').textContent = state.ribbonSize;
+      document.getElementById('inp-rcol').value = state.ribbonColor;
       document.getElementById('inp-tol').value = state.bgTolerance;
       document.getElementById('lbl-tol').textContent = state.bgTolerance;
 
-      document.querySelectorAll('#mode-grid .chip').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
-      document.querySelectorAll('#theme-grid .chip').forEach(b => b.classList.toggle('active', b.dataset.theme === state.theme));
-      document.querySelectorAll('#paper-grid .chip').forEach(b => b.classList.toggle('active', b.dataset.paper === state.paper));
-      document.querySelectorAll('#img-style-grid .chip').forEach(b => b.classList.toggle('active', b.dataset.style === state.imageStyle));
+      [...catPills.children].forEach((pill, i) => pill.classList.toggle('active', CAT.categories[i].id === activeCat));
+      [...stylePills.children].forEach((pill, i) => pill.classList.toggle('active', CAT.styleGroups[i].id === activeStyleGroup));
+      modeGrid.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+      paperGrid.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b.dataset.paper === state.paper));
+      fontGrid.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b.dataset.font === state.font));
+      renderMotifGrid();
+      renderStyleGrid();
     }
-
-    function applyState() {
-      engine.setConfig(state);
-    }
-
-    // Build Theme & Paper buttons
-    const themeGrid = document.getElementById('theme-grid');
-    Object.entries(window.PeelMeta.THEMES).forEach(([k, v]) => {
-      const b = document.createElement('button');
-      b.className = 'chip'; b.dataset.theme = k;
-      b.innerHTML = `<strong>${v.label}</strong><span>${v.posterTitle}</span>`;
-      b.onclick = () => { state.theme = k; syncInputsFromState(); applyState(); };
-      themeGrid.appendChild(b);
-    });
-
-    const paperGrid = document.getElementById('paper-grid');
-    Object.entries(window.PeelMeta.PAPERS).forEach(([k, v]) => {
-      const b = document.createElement('button');
-      b.className = 'chip'; b.dataset.paper = k;
-      b.innerHTML = `<strong>${v.label}</strong><span>${k}</span>`;
-      b.onclick = () => { state.paper = k; syncInputsFromState(); applyState(); };
-      paperGrid.appendChild(b);
-    });
 
     // Tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -418,69 +487,67 @@
       };
     });
 
-    // Mode switching
-    document.querySelectorAll('#mode-grid .chip').forEach(b => {
-      b.onclick = () => { state.mode = b.dataset.mode; syncInputsFromState(); applyState(); };
-    });
+    // Inputs binding
+    const bindInput = (id, fn) => document.getElementById(id).addEventListener('input', (e) => { fn(e); applyState(); });
+    bindInput('inp-msg', e => state.msg = e.target.value);
+    bindInput('inp-msg2', e => state.msg2 = e.target.value);
+    bindInput('inp-ribbon', e => state.ribbon = e.target.value);
+    bindInput('inp-sig', e => state.signature = e.target.value);
+    bindInput('inp-book-title', e => state.bookTitle = e.target.value);
+    bindInput('inp-book-sub', e => state.bookSubtitle = e.target.value);
+    bindInput('inp-ink', e => state.inkColor = e.target.value);
+    bindInput('inp-rcol', e => state.ribbonColor = e.target.value);
+    bindInput('inp-ms', e => { state.msgSize = Number(e.target.value); document.getElementById('lbl-ms').textContent = state.msgSize; });
+    bindInput('inp-rrot', e => { state.ribbonRot = Number(e.target.value); document.getElementById('lbl-rrot').textContent = state.ribbonRot; });
+    bindInput('inp-rcurve', e => { state.ribbonCurve = Number(e.target.value); document.getElementById('lbl-rcurve').textContent = state.ribbonCurve; });
+    bindInput('inp-rsize', e => { state.ribbonSize = Number(e.target.value); document.getElementById('lbl-rsize').textContent = state.ribbonSize; });
+    bindInput('inp-tol', e => { state.bgTolerance = Number(e.target.value); document.getElementById('lbl-tol').textContent = state.bgTolerance; });
+    document.getElementById('inp-back-stars').addEventListener('change', (e) => { state.backStars = e.target.checked; applyState(); });
 
-    // Image style switching
-    document.querySelectorAll('#img-style-grid .chip').forEach(b => {
-      b.onclick = () => { state.imageStyle = b.dataset.style; syncInputsFromState(); applyState(); };
-    });
-
-    // Text inputs
-    ['inp-msg', 'inp-ribbon', 'inp-book-title', 'inp-book-sub', 'inp-sig', 'inp-font', 'inp-ink', 'inp-fs', 'inp-tol'].forEach(id => {
-      document.getElementById(id).addEventListener('input', (e) => {
-        if (id === 'inp-msg') state.msg = e.target.value;
-        if (id === 'inp-ribbon') state.ribbon = e.target.value;
-        if (id === 'inp-book-title') state.bookTitle = e.target.value;
-        if (id === 'inp-book-sub') state.bookSubtitle = e.target.value;
-        if (id === 'inp-sig') state.signature = e.target.value;
-        if (id === 'inp-font') state.font = e.target.value;
-        if (id === 'inp-ink') state.inkColor = e.target.value;
-        if (id === 'inp-fs') { state.fontSize = Number(e.target.value); document.getElementById('lbl-fs').textContent = state.fontSize; }
-        if (id === 'inp-tol') { state.bgTolerance = Number(e.target.value); document.getElementById('lbl-tol').textContent = state.bgTolerance; }
-        applyState();
-      });
-    });
-
-    // DIY image upload + client compression
+    // Upload DIY image
     document.getElementById('inp-file').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = 380;
-          const sc = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const sc = Math.min(1, 380 / Math.max(img.width, img.height));
           const c = document.createElement('canvas');
-          c.width = Math.round(img.width * sc);
-          c.height = Math.round(img.height * sc);
+          c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
           c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
           state.customImage = c.toDataURL('image/jpeg', 0.8);
           applyState();
-          toast('图片已转制为纸艺封面（建议用轨道 B 导出 JSON 发布）');
+          toast('图片已载入！可任意切换下方 100 款风格');
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
     });
-
     document.getElementById('btn-clear-img').onclick = () => {
-      state.customImage = '';
-      document.getElementById('inp-file').value = '';
-      applyState();
-      toast('已恢复主题图案');
+      state.customImage = ''; document.getElementById('inp-file').value = ''; applyState(); toast('已恢复主题图案');
     };
 
     // Preview toolbar
     document.getElementById('btn-reset').onclick = () => engine.reset();
-    document.getElementById('btn-auto').onclick = () => engine.autoReveal();
+    const flipButton = document.getElementById('btn-flip');
+    function flipPreview() {
+      const back = engine.flip();
+      flipButton.textContent = back ? '↻ 翻回正面' : '↻ 翻看背面';
+    }
+    document.getElementById('btn-auto').onclick = () => {
+      if (engine.isFlipped) flipPreview();
+      engine.autoReveal();
+    };
+    flipButton.onclick = flipPreview;
+    document.getElementById('btn-drag-mode').onclick = (e) => {
+      dragMode = !dragMode;
+      engine.setEditLayoutMode(dragMode);
+      e.target.classList.toggle('active', dragMode);
+      toast(dragMode ? '已开启文字拖动：直接在左侧画布拖动标语或祝福语' : '已切换回拆卡交互模式');
+    };
     document.getElementById('btn-sound').onclick = (e) => {
-      soundOn = !soundOn;
-      engine.setSound(soundOn);
-      e.target.textContent = soundOn ? '🔊 音效：开' : '🔇 音效：关';
+      soundOn = !soundOn; engine.setSound(soundOn);
+      e.target.textContent = soundOn ? '🔊 音效开' : '🔇 音效关';
     };
     document.getElementById('btn-open-public').onclick = () => {
       try {
@@ -496,7 +563,7 @@
     baseInput.value = codec.getPublicBaseUrl();
 
     function draftId() {
-      return slugInput.value.trim().replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 64) || 'my-gift-card';
+      return slugInput.value.trim().replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 64) || 'my-card-v2';
     }
 
     function buildUrl(type) {
@@ -534,72 +601,47 @@
       toast(`已导出 ${slug}.json，放入仓库 cards/ 目录即可通过 ?id=${slug} 访问`);
     };
 
-    // Poster Generator (750 x 1040, zero CDN)
     function openPoster(urlType) {
       let url;
       try { url = buildUrl(urlType); }
       catch (error) { toast(error.message); return; }
       const W = 750, H = 1040;
-      const pCanvas = document.createElement('canvas');
-      pCanvas.width = W; pCanvas.height = H;
+      const pCanvas = document.createElement('canvas'); pCanvas.width = W; pCanvas.height = H;
       const ctx = pCanvas.getContext('2d');
-
-      ctx.fillStyle = '#f4f0e8';
-      ctx.fillRect(0, 0, W, H);
-
-      // Card container
+      ctx.fillStyle = '#f4f0e8'; ctx.fillRect(0, 0, W, H);
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,0.08)'; ctx.shadowBlur = 32; ctx.shadowOffsetY = 12;
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.roundRect(42, 42, W - 84, H - 84, 32); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(42, 42, W - 84, H - 84, 32); ctx.fill();
       ctx.restore();
 
-      // Cover crop (center fit from 9:16 intact cover)
       const cover = engine.getIntactCoverCanvas();
-      ctx.save();
-      ctx.beginPath(); ctx.roundRect(74, 74, 602, 660, 20); ctx.clip();
-      const srcRatio = cover.width / cover.height;
-      const dstRatio = 602 / 660;
+      ctx.save(); ctx.beginPath(); ctx.roundRect(74, 74, 602, 660, 20); ctx.clip();
+      const srcRatio = cover.width / cover.height, dstRatio = 602 / 660;
       let sx = 0, sy = 0, sw = cover.width, sh = cover.height;
-      if (srcRatio < dstRatio) {
-        sh = cover.width / dstRatio;
-        sy = (cover.height - sh) * 0.5;
-      } else {
-        sw = cover.height * dstRatio;
-        sx = (cover.width - sw) * 0.5;
-      }
+      if (srcRatio < dstRatio) { sh = cover.width / dstRatio; sy = (cover.height - sh) * 0.5; }
+      else { sw = cover.height * dstRatio; sx = (cover.width - sw) * 0.5; }
       ctx.drawImage(cover, sx, sy, sw, sh, 74, 74, 602, 660);
       ctx.restore();
 
-      // Dashed divider
-      ctx.save();
-      ctx.setLineDash([8, 8]); ctx.strokeStyle = '#e5e0d6'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(84, 768); ctx.lineTo(W - 84, 768); ctx.stroke();
-      ctx.restore();
+      ctx.save(); ctx.setLineDash([8, 8]); ctx.strokeStyle = '#e5e0d6'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(84, 768); ctx.lineTo(W - 84, 768); ctx.stroke(); ctx.restore();
 
-      // Left copy
-      const theme = window.PeelMeta.THEMES[state.theme] || window.PeelMeta.THEMES.dragonfruit;
-      ctx.fillStyle = '#1f1d1a';
-      ctx.font = 'bold 30px -apple-system, "PingFang SC", sans-serif';
-      ctx.fillText(state.mode === 'book' ? (state.bookTitle || '送你一本专属礼书') : theme.posterTitle, 84, 844);
-
-      ctx.fillStyle = '#78716c';
-      ctx.font = '23px -apple-system, "PingFang SC", sans-serif';
+      const motif = CAT.motifs.find(m => m.id === state.theme) || CAT.motifs[0];
+      ctx.fillStyle = '#1f1d1a'; ctx.font = 'bold 30px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText(state.mode === 'book' ? (state.bookTitle || '送你一本专属礼书') : motif.posterTitle, 84, 844);
+      ctx.fillStyle = '#78716c'; ctx.font = '23px -apple-system, "PingFang SC", sans-serif';
       ctx.fillText('长按识别右侧二维码', 84, 896);
-      ctx.fillText(state.mode === 'book' ? '亲手翻开，阅读写给你的扉页 ✦' : '亲手剥开，查看藏在里面的字条 ✦', 84, 932);
+      ctx.fillText('亲手拆开，还可翻面看第二段祝福 ✦', 84, 932);
 
-      // Right QR (pure JS)
       try {
         const qrCanvas = document.createElement('canvas');
         window.PeelQR.drawToCanvas(qrCanvas, url, { size: 172, quiet: 3 });
         ctx.drawImage(qrCanvas, W - 84 - 172, 794, 172, 172);
       } catch (err) {
-        toast(err.message);
-        return;
+        toast(err.message); return;
       }
 
-      const dataUrl = pCanvas.toDataURL('image/png');
-      document.getElementById('poster-img').src = dataUrl;
+      document.getElementById('poster-img').src = pCanvas.toDataURL('image/png');
       document.getElementById('poster-modal').classList.add('open');
     }
 
@@ -607,20 +649,21 @@
     document.getElementById('btn-poster-id').onclick = () => openPoster('id');
     document.getElementById('btn-close-poster').onclick = () => document.getElementById('poster-modal').classList.remove('open');
     document.getElementById('btn-dl-poster').onclick = () => {
-      const a = document.createElement('a');
-      a.href = document.getElementById('poster-img').src;
-      a.download = `peel-card-poster-${Date.now()}.png`;
-      a.click();
+      const a = document.createElement('a'); a.href = document.getElementById('poster-img').src;
+      a.download = `peel-card-v2-${Date.now()}.png`; a.click();
     };
 
     // The ID in the editor URL always refers to a repository source.
-    function setDraft(config, { id = null, label, fileName }) {
+    function setDraft(data, { id = null, label, fileName }) {
+      state = codec.cardConfig(data);
       activeId = id;
-      state = config;
-      slugInput.value = fileName.replace(/\.json$/i, '').replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 64) || 'my-gift-card';
+      activeCat = CAT.motifs.find(m => m.id === state.theme)?.cat || CAT.categories[0].id;
+      activeStyleGroup = CAT.imageStyles.find(s => s.id === state.imageStyle)?.group || CAT.styleGroups[0].id;
+      if (engine.isFlipped) flipPreview();
+      slugInput.value = fileName.replace(/\.json$/i, '').replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 64) || 'my-card-v2';
       document.getElementById('asset-status').textContent = `来源 · ${label}`;
       document.getElementById('asset-source').hidden = false;
-      document.getElementById('asset-json').textContent = JSON.stringify(config, null, 2);
+      document.getElementById('asset-json').textContent = JSON.stringify(data, null, 2);
       document.querySelectorAll('[data-card-id]').forEach(row => {
         row.toggleAttribute('data-active', row.dataset.cardId === activeId);
       });
@@ -631,16 +674,16 @@
         history.replaceState(null, '', url);
       }
       document.getElementById('inp-file').value = '';
-      syncInputsFromState();
+      syncUI();
       applyState();
     }
 
     async function loadRepoCard(id) {
       const requestId = ++loadRequest;
       try {
-        const config = await codec.loadCard(id);
+        const data = await codec.loadCardData(id);
         if (requestId !== loadRequest) return;
-        setDraft(config, { id, label: `cards/${id}.json`, fileName: `${id}.json` });
+        setDraft(data, { id, label: `cards/${id}.json`, fileName: `${id}.json` });
         toast(`已载入 ${id}`);
       } catch (error) {
         if (requestId !== loadRequest) return;
@@ -656,9 +699,9 @@
       input.value = '';
       const requestId = ++loadRequest;
       try {
-        const config = codec.cardConfig(JSON.parse(await file.text()));
+        const data = JSON.parse(await file.text());
         if (requestId !== loadRequest) return;
-        setDraft(config, { label: file.name, fileName: file.name });
+        setDraft(data, { label: file.name, fileName: file.name });
         toast('已导入卡片 JSON');
       } catch (error) {
         if (requestId !== loadRequest) return;
@@ -678,7 +721,7 @@
       title.textContent = item.title;
       const meta = document.createElement('div');
       meta.className = 'hint';
-      meta.textContent = `${item.id} · ${item.mode === 'book' ? '翻书' : '撕纸'}`;
+      meta.textContent = `${item.id} · ${CAT.modes.find(mode => mode.id === item.mode)?.name || item.mode}`;
       name.append(title, meta);
 
       const actions = document.createElement('div');
@@ -716,7 +759,7 @@
       }
     }
 
-    syncInputsFromState();
+    syncUI();
     applyState();
     loadRepoCards();
     const requestedId = new URLSearchParams(location.search).get('id');

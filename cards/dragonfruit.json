@@ -1,0 +1,15 @@
+{
+  "mode": "peel",
+  "theme": "dragonfruit",
+  "paper": "cotton",
+  "ribbon": "Sweet Wishes",
+  "ribbonX": 0.75,
+  "ribbonY": 0.26,
+  "ribbonRot": 38,
+  "ribbonCurve": 0.4,
+  "msg": "You are\npure\nmagic",
+  "msg2": "翻到背面还有一句：\n每天都要开心呀 ✦",
+  "backStars": true,
+  "font": "hand",
+  "msgSize": 32
+}
