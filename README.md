@@ -1,31 +1,30 @@
-# Peel Card Studio · 写实纸艺撕卡 & 翻页礼书仓库
+# Peel Card Studio · 写实纸艺撕卡与翻页礼书
 
-零构建、零外部 CDN 依赖的静态互动卡片仓库，可直接托管在 **GitHub Pages**（或腾讯云 EdgeOne Pages / Cloudflare Pages）。
+[打开创作工坊](https://wakazhangjiahuang.github.io/peel-card-studio-repo/studio.html) · [打开独立卡片页](https://wakazhangjiahuang.github.io/peel-card-studio-repo/)
 
-## 目录结构
+创作工坊支持撕纸和礼书两种形态。编辑主题、纸张、祝福语或封面后，可以实时预览、下载 JSON、在新窗口重新导入，或通过独立页面分享成卡。页面可通过 GitHub Pages 直接运行。
 
-- `index.html`：对外独立展示页（严格 9:16 无边框纯享舞台，自动解析 `?id=` 或 `?d=`）
-- `studio.html`：创作后端界面（实时 9:16 预览 + 撕纸/礼书双形态 + 主题/文字/DIY 传图 + 二维码海报与 JSON 导出）
-- `core/engine.js`：共享写实纸艺渲染引擎（300gsm 棉纸肌理、锯齿纤维撕裂、3D 翻卷纸瓣、精装礼书翻页、Web Audio 拟物音效）
-- `core/codec.js`：双轨路由（`?id=` 读取 `cards/*.json`，`?d=` 解码 UTF-8 Base64URL）
-- `core/qr.js`：纯 JS 标准二维码生成器（ISO/IEC 18004 Level M，零外链 CDN）
-- `cards/`：仓库静态卡片 JSON 目录，新增文件即可获得极短独立链接
-- `.github/workflows/pages.yml`：GitHub Pages 自动部署工作流
+## 仓库卡片
 
-## 3 分钟部署到 GitHub Pages
+| 档案 | 编辑直达 | 独立展示 | 原始配置 |
+| --- | --- | --- | --- |
+| 默认 · 火龙果撕纸卡 | [载入编辑](https://wakazhangjiahuang.github.io/peel-card-studio-repo/studio.html?id=default) | [观看](https://wakazhangjiahuang.github.io/peel-card-studio-repo/?id=default) | [default.json](cards/default.json) |
+| 圣诞 · 黄金梨撕纸卡 | [载入编辑](https://wakazhangjiahuang.github.io/peel-card-studio-repo/studio.html?id=christmas-pear) | [观看](https://wakazhangjiahuang.github.io/peel-card-studio-repo/?id=christmas-pear) | [christmas-pear.json](cards/christmas-pear.json) |
+| 精装 · 翻页礼书卡 | [载入编辑](https://wakazhangjiahuang.github.io/peel-card-studio-repo/studio.html?id=birthday-book) | [观看](https://wakazhangjiahuang.github.io/peel-card-studio-repo/?id=birthday-book) | [birthday-book.json](cards/birthday-book.json) |
 
-1. 在 GitHub 新建公开仓库（例如 `peel-card-studio`），将本压缩包解压后的全部文件上传/推送至 `main` 分支。
-2. 进入仓库 **Settings → Pages → Build and deployment → Source**，选择 **GitHub Actions**。
-3. 等待约 30 秒部署完成，获得两个独立入口：
-   - 对外独立卡片页：`https://<你的用户名>.github.io/<仓库名>/`
-   - 创作后端工坊：`https://<你的用户名>.github.io/<仓库名>/studio.html`
+进入工坊的「形态」，可查看仓库卡片、载入编辑、打开独立页或下载对应原稿。在「发布」导入卡片 JSON，可以恢复编辑态并继续修改。
 
-## 双轨发布方式（何时用 `?d=` vs `?id=`）
+## 发布当前草稿
 
-- **轨道 A（即时链接 `?d=...`）**：适合内置主题 + 自定义祝福语，无需提交仓库，在 `studio.html` 点击复制链接或生成海报即可分享。
-- **轨道 B（静态短链 `?id=slug`）**：适合包含 **DIY 上传图片** 或需要极简二维码的场景。在 `studio.html` 点击导出 `<slug>.json` 上传到仓库 `cards/` 目录，链接即变为 `https://<你的域名>/?id=<slug>`。
+- **即时链接 `?d=...`**适用于内置主题和自定义文字。使用「打开独立预览页」检查当前草稿，再复制即时链接。
+- **仓库短链 `?id=短名`**适用于自定义封面图片和需要较短的二维码链接。下载当前草稿 JSON，将其保存到 `cards/<短名>.json`，并在 [卡片索引](cards/index.json) 登记同一 ID。已有卡片更新时沿用原 ID。推送并部署后，独立页读取已发布的 JSON。
+- 海报可从即时链接或仓库短链生成。长文案使用仓库短链生成二维码。使用仓库短链前，先打开该链接核对已发布的卡片。
 
-## 微信真机打开避坑
+分享至微信时可直接使用独立页。需要自定义域名时，可将同一静态仓库接入 EdgeOne Pages 或 Cloudflare Pages，并在目标手机上确认访问效果。
 
-- 切勿将网页再套一层第三方免费 PHP 中转站（易触发微信外链拦截）。
-- 如发现 `github.io` 在部分国内网络加载较慢，可直接将同一份 GitHub 仓库绑定到 **腾讯云 EdgeOne Pages** 并挂载已备案域名，即可在微信内秒开。
+## 维护入口
+
+- [工坊界面](studio.html)及[独立页](index.html)使用同一套[纸艺引擎](core/engine.js)。
+- [卡片索引](cards/index.json)决定工坊列表。每条索引的 `id` 对应 `cards/<id>.json`。
+- [链接与 JSON 读取](core/codec.js)支持仓库短链和即时链接。[二维码模块](core/qr.js)负责海报中的二维码。
+- 在仓库根目录运行 `python3 -m http.server 8000`，访问 `http://127.0.0.1:8000/studio.html` 可在提交前复核。GitHub Pages 发布由 [部署工作流](.github/workflows/pages.yml)处理。

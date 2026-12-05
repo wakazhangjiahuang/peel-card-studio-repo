@@ -446,14 +446,20 @@
     setConfig(cfg) {
       const prevImg = this.config.customImage;
       this.config = Object.assign({}, global.PeelCodec.DEFAULT_CARD, cfg);
-      if (this.config.customImage && this.config.customImage !== prevImg) {
-        const img = new Image();
-        img.onload = () => { this.customImgObj = img; this.reset(); };
-        img.src = this.config.customImage;
-      } else {
-        if (!this.config.customImage) this.customImgObj = null;
-        this.reset();
+      if (this.config.customImage !== prevImg) {
+        this.customImgObj = null;
+        const src = this.config.customImage;
+        if (src) {
+          const img = new Image();
+          img.onload = () => {
+            if (this.config.customImage !== src) return;
+            this.customImgObj = img;
+            this.reset();
+          };
+          img.src = src;
+        }
       }
+      this.reset();
     }
 
     setSound(on) { this.audio.enabled = !!on; }

@@ -126,7 +126,19 @@
       padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px;
       margin-bottom: 8px; font-size: 12px; background: #faf9f6;
     }
-    .card-item a { color: var(--ink); text-decoration: underline; margin-left: 8px; }
+    .card-item .card-name { min-width: 0; overflow-wrap: anywhere; }
+    .card-item .card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; justify-content: end; }
+    .card-item a, .asset-origin a { color: var(--ink); text-decoration: underline; }
+    .card-item .mini-btn { white-space: nowrap; }
+    .card-item[data-active] { border-color: var(--ink); }
+    .asset-origin { margin: 8px 0; font-size: 12px; overflow-wrap: anywhere; }
+    .asset-origin pre { max-height: 17rem; overflow: auto; margin: 6px 0; padding: 8px; background: #f4f2ed; white-space: pre-wrap; }
+    @media (max-width: 420px) {
+      .preview-pane { padding: 12px; height: auto; }
+      .phone-frame { height: min(68dvh, calc((100vw - 24px) * 16 / 9)); flex-shrink: 0; }
+      .card-item { align-items: flex-start; gap: 6px; flex-direction: column; }
+      .card-item .card-actions { justify-content: start; }
+    }
 
     .poster-modal {
       display: none; position: fixed; inset: 0; z-index: 100;
@@ -199,6 +211,13 @@
           <div class="field">
             <label>仓库已发布的独立卡片（cards/index.json）</label>
             <div id="repo-cards-list"><div class="hint">加载中...</div></div>
+            <div class="asset-origin" id="asset-origin">
+              <p class="hint" id="asset-status" role="status">当前草稿可编辑并导出。</p>
+              <details id="asset-source" hidden>
+                <summary>查看来源配置</summary>
+                <pre id="asset-json"></pre>
+              </details>
+            </div>
           </div>
         </section>
 
@@ -279,6 +298,11 @@
         <!-- Tab 5: Publish & QR Poster -->
         <section class="tab-sec" id="tab-publish">
           <div class="field">
+            <label for="inp-card-json">导入卡片 JSON</label>
+            <input type="file" id="inp-card-json" accept=".json,application/json" />
+            <p class="hint">导入后可在左侧预览，继续修改并导出当前草稿。</p>
+          </div>
+          <div class="field">
             <label>对外独立域名（GitHub Pages 地址）</label>
             <input type="text" id="inp-base-url" />
             <div class="hint">部署到 GitHub Pages 后会自动识别，例如 <code>https://用户名.github.io/仓库名/</code></div>
@@ -327,7 +351,10 @@
   <script src="./core/qr.js"></script>
   <script src="./core/engine.js"></script>
   <script>
-    const state = Object.assign({}, window.PeelCodec.DEFAULT_CARD);
+    const codec = window.PeelCodec;
+    let state = { ...codec.DEFAULT_CARD };
+    let activeId = null;
+    let loadRequest = 0;
     const stageEl = document.getElementById('preview-stage');
     const engine = new window.PeelEngine(stageEl);
     let soundOn = true;
@@ -456,43 +483,62 @@
       e.target.textContent = soundOn ? '🔊 音效：开' : '🔇 音效：关';
     };
     document.getElementById('btn-open-public').onclick = () => {
-      const d = window.PeelCodec.encodeInline(state);
-      window.open(`./index.html?d=${d}`, '_blank');
+      try {
+        const d = codec.encodeInline(state);
+        window.open(`./index.html?d=${d}`, '_blank', 'noopener');
+      } catch (error) {
+        toast(error.message);
+      }
     };
 
-    // Base URL setup
     const baseInput = document.getElementById('inp-base-url');
-    baseInput.value = window.PeelCodec.getPublicBaseUrl();
+    const slugInput = document.getElementById('inp-slug');
+    baseInput.value = codec.getPublicBaseUrl();
+
+    function draftId() {
+      return slugInput.value.trim().replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 64) || 'my-gift-card';
+    }
 
     function buildUrl(type) {
-      const base = (baseInput.value.trim() || window.PeelCodec.getPublicBaseUrl()).replace(/\/?$/, '/');
-      if (type === 'id') {
-        const slug = (document.getElementById('inp-slug').value.trim() || 'my-gift-card').replace(/[^a-zA-Z0-9_-]/g, '-');
-        return `${base}?id=${slug}`;
-      }
-      return `${base}?d=${window.PeelCodec.encodeInline(state)}`;
+      const url = new URL(baseInput.value.trim() || codec.getPublicBaseUrl(), location.href);
+      if (!['http:', 'https:'].includes(url.protocol)) throw new Error('发布地址需要使用 HTTP 或 HTTPS。');
+      if (url.pathname.endsWith('/index.html')) url.pathname = url.pathname.slice(0, -'index.html'.length);
+      if (!url.pathname.endsWith('/')) url.pathname += '/';
+      url.search = '';
+      url.hash = '';
+      if (type === 'id') url.searchParams.set('id', draftId());
+      else url.searchParams.set('d', codec.encodeInline(state));
+      return url.href;
     }
 
     document.getElementById('btn-copy-inline').onclick = async () => {
-      const url = buildUrl('inline');
+      let url;
+      try {
+        url = buildUrl('inline');
+      } catch (error) {
+        toast(error.message);
+        return;
+      }
       try { await navigator.clipboard.writeText(url); toast('即时独立链接已复制'); }
       catch { prompt('请复制链接：', url); }
     };
 
     document.getElementById('btn-export-json').onclick = () => {
-      const slug = (document.getElementById('inp-slug').value.trim() || 'my-gift-card').replace(/[^a-zA-Z0-9_-]/g, '-');
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const slug = draftId();
+      const blob = new Blob([JSON.stringify(state, null, 2) + '\n'], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `${slug}.json`;
       a.click();
-      URL.revokeObjectURL(a.href);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       toast(`已导出 ${slug}.json，放入仓库 cards/ 目录即可通过 ?id=${slug} 访问`);
     };
 
     // Poster Generator (750 x 1040, zero CDN)
     function openPoster(urlType) {
-      const url = buildUrl(urlType);
+      let url;
+      try { url = buildUrl(urlType); }
+      catch (error) { toast(error.message); return; }
       const W = 750, H = 1040;
       const pCanvas = document.createElement('canvas');
       pCanvas.width = W; pCanvas.height = H;
@@ -567,39 +613,114 @@
       a.click();
     };
 
-    // Load repo cards list
+    // The ID in the editor URL always refers to a repository source.
+    function setDraft(config, { id = null, label, fileName }) {
+      activeId = id;
+      state = config;
+      slugInput.value = fileName.replace(/\.json$/i, '').replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 64) || 'my-gift-card';
+      document.getElementById('asset-status').textContent = `来源 · ${label}`;
+      document.getElementById('asset-source').hidden = false;
+      document.getElementById('asset-json').textContent = JSON.stringify(config, null, 2);
+      document.querySelectorAll('[data-card-id]').forEach(row => {
+        row.toggleAttribute('data-active', row.dataset.cardId === activeId);
+      });
+      if (location.protocol !== 'file:') {
+        const url = new URL(location.href);
+        if (id) url.searchParams.set('id', id);
+        else url.searchParams.delete('id');
+        history.replaceState(null, '', url);
+      }
+      document.getElementById('inp-file').value = '';
+      syncInputsFromState();
+      applyState();
+    }
+
+    async function loadRepoCard(id) {
+      const requestId = ++loadRequest;
+      try {
+        const config = await codec.loadCard(id);
+        if (requestId !== loadRequest) return;
+        setDraft(config, { id, label: `cards/${id}.json`, fileName: `${id}.json` });
+        toast(`已载入 ${id}`);
+      } catch (error) {
+        if (requestId !== loadRequest) return;
+        document.getElementById('asset-status').textContent = error.message;
+        toast(error.message);
+      }
+    }
+
+    document.getElementById('inp-card-json').onchange = async event => {
+      const input = event.currentTarget;
+      const file = input.files[0];
+      if (!file) return;
+      input.value = '';
+      const requestId = ++loadRequest;
+      try {
+        const config = codec.cardConfig(JSON.parse(await file.text()));
+        if (requestId !== loadRequest) return;
+        setDraft(config, { label: file.name, fileName: file.name });
+        toast('已导入卡片 JSON');
+      } catch (error) {
+        if (requestId !== loadRequest) return;
+        toast(error.message);
+      }
+    };
+
+    function repoCardRow(item) {
+      const row = document.createElement('div');
+      row.className = 'card-item';
+      row.dataset.cardId = item.id;
+      row.toggleAttribute('data-active', item.id === activeId);
+
+      const name = document.createElement('div');
+      name.className = 'card-name';
+      const title = document.createElement('strong');
+      title.textContent = item.title;
+      const meta = document.createElement('div');
+      meta.className = 'hint';
+      meta.textContent = `${item.id} · ${item.mode === 'book' ? '翻书' : '撕纸'}`;
+      name.append(title, meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'card-actions';
+      const load = document.createElement('button');
+      load.className = 'mini-btn';
+      load.textContent = '载入编辑';
+      load.onclick = () => loadRepoCard(item.id);
+
+      const view = document.createElement('a');
+      view.href = `./?id=${item.id}`;
+      view.textContent = '独立页';
+      view.target = '_blank';
+      view.rel = 'noopener';
+
+      const source = document.createElement('a');
+      source.href = `./cards/${item.id}.json`;
+      source.download = `${item.id}.json`;
+      source.textContent = '原稿 JSON';
+
+      actions.append(load, view, source);
+      row.append(name, actions);
+      return row;
+    }
+
     async function loadRepoCards() {
       const box = document.getElementById('repo-cards-list');
       try {
-        const res = await fetch('./cards/index.json');
-        if (!res.ok) throw new Error();
-        const list = await res.json();
-        box.innerHTML = '';
-        list.forEach(item => {
-          const row = document.createElement('div');
-          row.className = 'card-item';
-          row.innerHTML = `<div><strong>${item.title}</strong><div style="color:#78716c;font-size:11px">?id=${item.id} · ${item.mode}</div></div>
-            <div><button class="mini-btn" data-load="${item.id}">载入编辑</button><a href="./index.html?id=${item.id}" target="_blank">独立页</a></div>`;
-          row.querySelector('[data-load]').onclick = async () => {
-            const r = await fetch(`./cards/${item.id}.json`);
-            if (r.ok) {
-              Object.assign(state, window.PeelCodec.DEFAULT_CARD, await r.json());
-              document.getElementById('inp-slug').value = item.id;
-              syncInputsFromState();
-              applyState();
-              toast(`已载入 ${item.id}`);
-            }
-          };
-          box.appendChild(row);
-        });
+        const response = await fetch('./cards/index.json', { cache: 'no-cache' });
+        if (!response.ok) throw new Error();
+        const catalog = await response.json();
+        box.replaceChildren(...catalog.filter(item => codec.isCardId(item.id)).map(repoCardRow));
       } catch {
-        box.innerHTML = '<div class="hint">本地双击打开时浏览器限制读取 JSON，部署到 GitHub Pages 后自动列出全部已发布卡片。</div>';
+        box.textContent = '暂时无法读取仓库卡片。使用 GitHub Pages 或本地 HTTP 服务打开工坊。';
       }
     }
 
     syncInputsFromState();
     applyState();
     loadRepoCards();
+    const requestedId = new URLSearchParams(location.search).get('id');
+    if (requestedId) loadRepoCard(requestedId);
     window.addEventListener('resize', () => engine.resize());
   </script>
 </body>
