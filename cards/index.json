@@ -1,0 +1,17 @@
+[
+  {
+    "id": "default",
+    "title": "默认 · 火龙果撕纸卡",
+    "mode": "peel"
+  },
+  {
+    "id": "christmas-pear",
+    "title": "圣诞 · 黄金梨撕纸卡",
+    "mode": "peel"
+  },
+  {
+    "id": "birthday-book",
+    "title": "精装 · 翻页礼书卡",
+    "mode": "book"
+  }
+]

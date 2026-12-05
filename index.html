@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Peel Card · 亲手拆开你的专属祝福</title>
+  <meta property="og:title" content="送你一份待拆开的小秘密" />
+  <meta property="og:description" content="点开亲手剥开或翻开封面，查看藏在里面的字条" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; overscroll-behavior: none;
+      background: #ece8e0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      user-select: none; -webkit-user-select: none;
+    }
+    .viewport {
+      width: 100vw; height: 100dvh;
+      display: flex; align-items: center; justify-content: center;
+    }
+    /* Strict 9:16 borderless stage */
+    .stage {
+      position: relative;
+      height: 100dvh;
+      width: min(100vw, calc(100dvh * 9 / 16));
+      max-height: calc(100vw * 16 / 9);
+      overflow: hidden;
+      background: #f5f1e8;
+    }
+    @media (max-aspect-ratio: 9/16) {
+      .stage { width: 100vw; height: 100dvh; max-height: none; }
+    }
+    .float-bar {
+      position: absolute;
+      left: 50%; bottom: max(18px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      display: flex; align-items: center; gap: 10px;
+      z-index: 20;
+      transition: opacity 0.35s ease;
+    }
+    .pill {
+      border: none; cursor: pointer;
+      background: rgba(24, 22, 20, 0.72);
+      backdrop-filter: blur(8px);
+      color: #fff; font-size: 13px; letter-spacing: 0.4px;
+      padding: 8px 16px; border-radius: 999px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .pill.ghost {
+      background: rgba(255, 255, 255, 0.78);
+      color: #222;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .pill:active { transform: scale(0.96); }
+    .cta-wrap { display: none; }
+    .cta-wrap.show { display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <div class="stage" id="stage">
+      <div class="float-bar" id="hint-bar">
+        <button class="pill ghost" id="auto-btn">帮我拆开</button>
+      </div>
+      <div class="float-bar cta-wrap" id="cta-bar">
+        <button class="pill ghost" id="replay-btn">↺ 重拆一次</button>
+        <a class="pill" href="./studio.html" id="make-link">✦ 我也做一张</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./core/codec.js"></script>
+  <script src="./core/engine.js"></script>
+  <script>
+    (async function boot() {
+      const stage = document.getElementById('stage');
+      const hintBar = document.getElementById('hint-bar');
+      const ctaBar = document.getElementById('cta-bar');
+      const autoBtn = document.getElementById('auto-btn');
+      const replayBtn = document.getElementById('replay-btn');
+      const makeLink = document.getElementById('make-link');
+
+      const { config } = await window.PeelCodec.resolveCardConfig();
+      if (config.mode === 'book') {
+        autoBtn.textContent = '翻开封面';
+      }
+      if (config.showCta === false) {
+        makeLink.style.display = 'none';
+      }
+
+      const engine = new window.PeelEngine(stage, {
+        onProgress(ratio, revealed) {
+          if (revealed) {
+            hintBar.style.opacity = '0';
+            hintBar.style.pointerEvents = 'none';
+            ctaBar.classList.add('show');
+          } else if (ratio > 0.12) {
+            hintBar.style.opacity = '0.35';
+          } else {
+            hintBar.style.opacity = '1';
+            hintBar.style.pointerEvents = 'auto';
+            ctaBar.classList.remove('show');
+          }
+        }
+      });
+
+      engine.setConfig(config);
+      autoBtn.addEventListener('click', () => engine.autoReveal());
+      replayBtn.addEventListener('click', () => engine.reset());
+      window.addEventListener('resize', () => engine.resize());
+    })();
+  </script>
+</body>
+</html>
